@@ -1,266 +1,115 @@
-
 # AI Intelligence Pipeline
 
-An AI-powered intelligence pipeline that collects web information, processes it into searchable knowledge, generates context-aware answers, extracts entities, and identifies potential duplicate entities.
+A Python pipeline that turns web pages into searchable knowledge. It answers questions with cited sources (RAG), extracts entities and flags possible duplicates for review.
 
-## Project Overview
-
-The AI Intelligence Pipeline transforms unstructured web data into structured, searchable intelligence through a multi-stage workflow.
-
-### Pipeline Architecture
-
-Web Scraping → Text Processing → Chunking → Embeddings → Vector Database → Semantic Search → RAG → Entity Extraction → Entity Resolution → Intelligence Analysis
-
-## Key Features
-
-- Web content ingestion
-- Text cleaning and chunking
-- Embedding generation
-- Vector storage with ChromaDB
-- Semantic search
-- LLM-powered question answering
-- Source tracking and citations
-- Entity extraction
-- Entity resolution and duplicate candidate detection
-- Entity type standardization
-- Duplicate audit
-- Intelligence analysis report generation
-
-## Technology Stack
-
-| Component | Technology |
-|---|---|
-| Language | Python |
-| LLM | Groq API |
-| Vector Database | ChromaDB |
-| Embeddings | Embedding model integration |
-| Data Processing | Pandas / Python utilities |
-| Web Scraping | Web scraper module |
-| Entity Storage | SQLite |
-| RAG | Retrieval-Augmented Generation |
-
-## Project Structure
-
-```text
-AI_Intelligence_Pipeline/
-│
-├── src/
-│   ├── crawler/
-│   │   └── web_scraper.py
-│   ├── database/
-│   │   └── vector_store.py
-│   ├── entity_resolution/
-│   │   ├── entity_store.py
-│   │   ├── extractor.py
-│   │   ├── resolver.py
-│   │   └── merge_entities.py
-│   ├── pipeline/
-│   │   ├── ingestion.py
-│   │   └── rag.py
-│   ├── search/
-│   │   └── semantic_search.py
-│   ├── utils/
-│   │   ├── chunking.py
-│   │   └── embeddings.py
-│   └── intelligence/
-│       └── analysis.py
-│
-├── data/
-├── reports/
-│   └── intelligence_analysis.md
-├── .env
-├── requirements.txt
-└── README.md
-```
+**Stack:** Python · Groq API · ChromaDB · SQLite · Pandas
 
 ## How It Works
 
-### 1. Data Ingestion
+```mermaid
+flowchart LR
+    A[Web scraping] --> B[Cleaning and chunking] --> C[Embeddings] --> D[(ChromaDB)]
+    D --> E[Semantic search] --> F[RAG answers with sources]
+    B --> G[Entity extraction] --> H[(SQLite)] --> I[Entity resolution] --> J[Analysis report]
+```
 
-The system scrapes a webpage and extracts its textual content.
+## Features
 
-### 2. Text Processing
+- **Ingestion:** scrapes a web page, cleans the text and splits it into overlapping chunks
+- **Search and Q&A:** retrieves relevant chunks and answers with source references
+- **Entities:** extracts concepts, technologies, people and organizations
+- **Resolution:** finds duplicate candidates by similarity, with merging kept as a separate step
+- **Reporting:** writes a Markdown report to [`reports/intelligence_analysis.md`](reports/intelligence_analysis.md)
 
-The extracted content is divided into manageable chunks with overlapping context.**
-**
+## Quick Start
 
-### 3. Embeddings
-
-Text chunks are converted into vector embeddings for semantic understanding.
-
-### 4. Vector Storage
-
-Embeddings and metadata are stored in ChromaDB.
-
-### 5. Semantic Search
-
-A query is embedded and compared with stored knowledge to retrieve relevant chunks.
-
-### 6. RAG Question Answering
-
-Retrieved evidence is passed to an LLM to generate context-aware answers.
-
-### 7. Source Tracking
-
-Retrieved answers include source information to help trace the evidence used.
-
-### 8. Entity Extraction
-
-The LLM identifies entities such as concepts, technologies, people, and organizations.
-
-### 9. Entity Resolution
-
-Similarity-based matching identifies potential duplicate entities for review.
-
-### 10. Intelligence Analysis
-
-The system generates a Markdown report containing entity statistics, entity-type distribution, source coverage, duplicate candidates, and limitations.
-
-## Setup
-
-### Prerequisites
-
-- Python 3.10+
-- pip
-- Groq API key
-
-### Installation
+You need Python 3.10+, pip and a Groq API key.
 
 ```bash
-git clone <repository-url>
-cd AI_Intelligence_Pipeline
+git clone https://github.com/malikamiss628/AI-Intelligence-Pipeline.git
+cd AI-Intelligence-Pipeline
 python -m venv .venv
 ```
 
-Activate the environment on Windows:
+Activate the environment:
 
-```powershell
+```bash
+# Windows (PowerShell)
 .venv\Scripts\Activate.ps1
+
+# macOS / Linux
+source .venv/bin/activate
 ```
 
-Install dependencies:
+Install the dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Create a `.env` file in the project root and configure the required API key.
-
-> Never upload your API keys or `.env` file to a public repository.
-
-## Running the Pipeline
-
-### Ingestion Test
-
-```bash
-python -m src.pipeline.test_ingestion
-```
-
-### RAG Test
-
-```bash
-python -m src.pipeline.test_rag
-```
-
-### Entity Extraction Test
-
-```bash
-python -m src.pipeline.test_entity_pipeline
-```
-
-### Entity Resolution Test
-
-```bash
-python -m src.entity_resolution.test_resolver
-```
-
-### Duplicate Audit
-
-```bash
-python -m src.entity_resolution.duplicate_audit
-```
-
-### Intelligence Analysis
-
-```bash
-python -m src.intelligence.analysis
-```
-
-The generated report will be saved to:
+Create a `.env` file in the project root:
 
 ```text
-reports/intelligence_analysis.md
+GROQ_API_KEY=your_key_here
 ```
 
-## Verified Test Results
+Never commit your `.env` file or API keys.
 
-The following results were obtained during project testing:
+## Usage
 
-- Successfully scraped an Artificial Intelligence Wikipedia page.
-- Extracted approximately 227,863 characters of webpage content.
-- Generated 91 text chunks.
-- Generated embeddings for the chunks.
-- Stored 91 chunks in the vector database.
-- Successfully retrieved relevant context for an AI question.
-- Successfully generated an LLM answer using RAG.
-- Retrieved and displayed source references with chunk information.
-- Extracted entities using the LLM.
-- Tested entity name similarity and duplicate candidate detection.
-- Applied and verified entity type corrections.
-- Applied and verified selected entity merges.
-- Generated an intelligence analysis report from the entity database.
+| Task | Command |
+|---|---|
+| Ingestion test | `python -m src.pipeline.test_ingestion` |
+| RAG test | `python -m src.pipeline.test_rag` |
+| Entity extraction test | `python -m src.pipeline.test_entity_pipeline` |
+| Entity resolution test | `python -m src.entity_resolution.test_resolver` |
+| Duplicate audit (read-only) | `python -m src.entity_resolution.duplicate_audit` |
+| Analysis report | `python -m src.intelligence.analysis` |
 
-## Current Analysis Snapshot
+## Project Structure
 
-At the time of the latest analysis:
+```text
+src/
+├── crawler/            # web scraping
+├── database/           # vector store
+├── entity_resolution/  # extraction, storage, matching, merging
+├── pipeline/           # ingestion and RAG
+├── search/             # semantic search
+├── utils/              # chunking and embeddings
+└── intelligence/       # analysis report
+```
 
-- Total entity records: 53
-- Unique normalized names: 50
-- Duplicate candidate pairs: 3
+## Test Results
 
-Entity type distribution:
+From a test run on the Wikipedia page for Artificial Intelligence:
 
-| Entity Type | Count |
+- About 227,863 characters scraped, split into 91 chunks and stored in ChromaDB
+- Relevant context retrieved and an answer generated with source references
+
+Latest entity database snapshot:
+
+| Metric | Count |
 |---|---:|
-| Technology | 26 |
-| Concept | 25 |
-| Person | 1 |
-| Organization | 1 |
-
-The generated analysis is available at `reports/intelligence_analysis.md`.
+| Entity records | 53 |
+| Unique normalized names | 50 |
+| Duplicate candidate pairs | 3 |
+| Technology / Concept / Person / Organization | 26 / 25 / 1 / 1 |
 
 ## Limitations
 
-- Entity extraction quality depends on source content and LLM output.
-- Duplicate candidates require review before merging.
-- The tested entity extraction run was a limited test, not a full-scale extraction benchmark.
-- The current system primarily processes ingested sources rather than continuously monitoring the web.
-- A production API and interactive dashboard are not yet included in the verified core pipeline.
+- Extraction quality depends on the source content and LLM output.
+- Duplicate candidates need human review before merging.
+- Entity extraction was tested on a limited run, not benchmarked at full scale.
+- There is no continuous web monitoring, production API or dashboard yet.
 
-## Future Improvements
+## Roadmap
 
-- API integration
-- Interactive dashboard
-- Large-scale entity extraction
-- Advanced entity relationship graphs
-- Human-in-the-loop entity merging
-- Multi-source intelligence correlation
-- Temporal analysis and monitoring
-- Automated scheduled ingestion
+- [ ] API and interactive dashboard
+- [ ] Multi-source and large-scale extraction
+- [ ] Entity relationship graphs
+- [ ] Human-in-the-loop merging
+- [ ] Scheduled ingestion and temporal analysis
 
-## Safety and Data Integrity
+## Author
 
-- Duplicate auditing is read-only.
-- Entity merges are performed separately from duplicate detection.
-- Database backups were created before major entity cleanup operations.
-- Entity resolution results are treated as candidates for review rather than automatically merging every similar name.
-
-## Project Status
-
-**Core intelligence pipeline implemented and tested.**
-
-The system demonstrates ingestion, vector indexing, semantic retrieval, LLM-based question answering, source tracking, entity extraction, entity resolution, and report generation.
-
----
-
-Developed as an AI Intelligence Pipeline project.
+**Malika Bhartiya** · [GitHub](https://github.com/malikamiss628) · [LinkedIn](https://www.linkedin.com/in/malika-bhartiya-81498329b)
